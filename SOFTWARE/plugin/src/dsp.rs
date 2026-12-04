@@ -4,6 +4,8 @@
 //! Ported from the WBS VST suite (2030.env/vst/M467_Noise_Gate): per channel, the key is high-passed
 //! (80 Hz, 18 dB/octave) and envelope-followed (1 ms attack, 0.2 ms with FAST, release RLS); the gate's
 //! gain follows a soft S-curve between −ATTEN and unity around THLD, slewed over 1 ms so it never clicks.
+//! The key is the channel itself unless a KEY input is given (`process_keyed`): then channel n is opened by key
+//! channel n (the key's last channel for any past it; a mono key opens them all).
 //! The edgewise VU reads the output (300 ms, 0 VU = −20 dBFS RMS). Panel dB are dBFS + 20.
 
 /// Every control on the front panel.
@@ -128,6 +130,12 @@ impl M467 {
     }
 
     pub fn process(&mut self, chans: &mut [&mut [f32]]) {
+        self.process_keyed(chans, &[]);
+    }
+
+    /// Gate `chans` opened by `key` (planar; empty: each channel keys itself). Frames past the key's end key from
+    /// the channel itself.
+    pub fn process_keyed(&mut self, chans: &mut [&mut [f32]], key: &[&[f32]]) {
         let frames = chans.iter().map(|c| c.len()).min().unwrap_or(0);
         if frames == 0 {
             return;
@@ -142,8 +150,10 @@ impl M467 {
         let n = chans.len().min(MAX_CH);
         let mut gain_sum = 0.0;
         for (ch, data) in chans.iter_mut().enumerate().take(n) {
-            for v in data.iter_mut().take(frames) {
-                let k = self.key[ch].run(*v).abs();
+            let kc = if key.is_empty() { None } else { Some(key[ch.min(key.len() - 1)]) };
+            for (i, v) in data.iter_mut().take(frames).enumerate() {
+                let src = kc.and_then(|k| k.get(i).copied()).unwrap_or(*v);
+                let k = self.key[ch].run(src).abs();
                 if k > self.env[ch] {
                     self.env[ch] += att * (k - self.env[ch]);
                 } else {
@@ -189,6 +199,23 @@ mod tests {
     }
     fn peak(v: &[f32]) -> f32 {
         v.iter().fold(0.0f32, |m, x| m.max(x.abs()))
+    }
+
+    #[test]
+    fn a_key_opens_the_gate() {
+        // quiet programme, loud key: the gate opens and the programme passes at its own level
+        let mut m = M467::new(48000.0);
+        let mut quiet = sine(-50.0, 48000);
+        let key = sine(-10.0, 48000);
+        m.process_keyed(&mut [&mut quiet[..]], &[&key[..]]);
+        assert!(m.meters.open);
+        assert!((peak(&quiet[40000..]) - 10f32.powf(-2.5)).abs() < 0.0005);
+        // loud programme, silent key: shut
+        let mut m = M467::new(48000.0);
+        let mut loud = sine(-10.0, 48000);
+        let silent = vec![0.0f32; 48000];
+        m.process_keyed(&mut [&mut loud[..]], &[&silent[..]]);
+        assert!(!m.meters.open);
     }
 
     #[test]
