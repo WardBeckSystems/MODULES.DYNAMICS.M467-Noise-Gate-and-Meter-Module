@@ -19,7 +19,7 @@
    "M467/PINOUTS/1976 - M467 - 467-04-001 - METER MODULE ALE CONNECTOR REAR VIEW.pinout.json",
    "M467/PINOUTS/19xx - 467-04-001 - NOISE GATE & COMPRESSOR METER MODULE CONNECTOR REAR VIEW - ISS 1.pinout.json"
   ],
-  "sheet": "Engineering/RTO-144/M467/M467.rto144.json",
+  "sheet": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
   "sheet_agrees": "13 of 15"
  },
  "pins": [

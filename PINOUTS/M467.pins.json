@@ -34,14 +34,14 @@
      "signal": "DYNAMICS IN LEFT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "DYNAMICS IN RIGHT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -82,14 +82,14 @@
      "signal": "DYNAMICS IN LEFT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "DYNAMICS IN RIGHT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     }
    ]
@@ -150,7 +150,7 @@
      "signal": "KEY GATE INPUT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -191,7 +191,7 @@
      "signal": "KEY GATE INPUT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     }
    ]
@@ -209,7 +209,7 @@
    "pol": "-",
    "src": {
     "sha": null,
-    "file": "Engineering/RTO-144/M467/M467.rto144.json",
+    "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
     "page": 1
    },
    "quote": null,
@@ -218,14 +218,14 @@
      "signal": "COMP TIE   2",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "STEREO TIE BUS 1",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -266,7 +266,7 @@
      "signal": "COMP TIE   1",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -307,7 +307,7 @@
      "signal": "COMP TIE   2",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -348,7 +348,7 @@
      "signal": "VU METER",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -387,7 +387,7 @@
    "pol": "-",
    "src": {
     "sha": null,
-    "file": "Engineering/RTO-144/M467/M467.rto144.json",
+    "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
     "page": 1
    },
    "quote": null,
@@ -444,14 +444,14 @@
      "signal": "DYNAMICS OUT LEFT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "DYNAMICS OUT IN",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -492,14 +492,14 @@
      "signal": "DYNAMICS OUT LEFT",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "DYNAMICS OUT IN",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     }
    ]
@@ -536,7 +536,7 @@
    "pol": null,
    "src": {
     "sha": null,
-    "file": "Engineering/RTO-144/M467/M467.rto144.json",
+    "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
     "page": 1
    },
    "quote": null,
@@ -579,14 +579,14 @@
      "signal": "COMMON",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
      "signal": "COMMON",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -627,7 +627,7 @@
      "signal": "+25 V",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
@@ -668,7 +668,7 @@
      "signal": "CHASSIS",
      "how": "rto-144",
      "conf": "high",
-     "file": "Engineering/RTO-144/M467/M467.rto144.json",
+     "file": "WBSps.ca/Github.WardBeckSystems/MODULES/DYNAMICS/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/PINOUTS/M467.rto144.json",
      "page": 1
     },
     {
