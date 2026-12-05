@@ -23,11 +23,16 @@ pub struct Settings {
     pub fast: bool,
     /// COMP TIE: 0 = OUT, 1, 2 (the console's compressor link; kept as set)
     pub comp_tie: u8,
+    /// Deep settings (not on the panel; the XTM's, user 2026-12-04): the opening attack, 0.05 … 50 ms (the
+    /// panel's 1 ms by default; the FAST lever still means 0.2 ms)
+    pub attack_ms: f32,
+    /// HOLD: how long the gate stays open after the key drops, 0 … 2000 ms, before RLS starts (0: none, as the panel)
+    pub hold_ms: f32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { gate: true, thld_db: -10.0, atten_db: 40.0, rls_s: 0.5, fast: false, comp_tie: 0 }
+        Settings { gate: true, thld_db: -10.0, atten_db: 40.0, rls_s: 0.5, fast: false, comp_tie: 0, attack_ms: 1.0, hold_ms: 0.0 }
     }
 }
 
@@ -95,6 +100,8 @@ pub struct M467 {
     rate: f32,
     s: Settings,
     env: [f32; MAX_CH],
+    /// samples left of HOLD, per channel
+    held: [u32; MAX_CH],
     gain: [f32; MAX_CH],
     key: [KeyHpf; MAX_CH],
     vu_ms: f32,
@@ -103,7 +110,7 @@ pub struct M467 {
 
 impl M467 {
     pub fn new(sample_rate: f32) -> Self {
-        let mut m = M467 { rate: sample_rate, s: Settings::default(), env: [0.0; MAX_CH], gain: [1.0; MAX_CH], key: [KeyHpf::default(); MAX_CH], vu_ms: 0.0, meters: Meters::default() };
+        let mut m = M467 { rate: sample_rate, s: Settings::default(), env: [0.0; MAX_CH], held: [0; MAX_CH], gain: [1.0; MAX_CH], key: [KeyHpf::default(); MAX_CH], vu_ms: 0.0, meters: Meters::default() };
         m.reset();
         m
     }
@@ -115,6 +122,7 @@ impl M467 {
 
     pub fn reset(&mut self) {
         self.env = [0.0; MAX_CH];
+        self.held = [0; MAX_CH];
         self.gain = [1.0; MAX_CH];
         self.key = [KeyHpf::new(KEY_HZ, self.rate); MAX_CH];
         self.vu_ms = 0.0;
@@ -142,7 +150,9 @@ impl M467 {
         }
         let s = self.s;
         let coef = |sec: f32| 1.0 - (-1.0 / (sec.max(1e-6) * self.rate)).exp();
-        let att = coef(if s.fast { 0.0002 } else { 0.001 });
+        let att = coef(if s.fast { 0.0002 } else { s.attack_ms.clamp(0.05, 50.0) / 1000.0 });
+        let hold = (s.hold_ms.clamp(0.0, 2000.0) / 1000.0 * self.rate) as u32;
+        let thld_lin = 10f32.powf((s.thld_db - 20.0) / 20.0);
         let rls = (-1.0 / (s.rls_s.max(0.01) * self.rate)).exp();
         let slew = coef(0.001);
         let floor = 10f32.powf(-s.atten_db.abs() / 20.0);
@@ -156,8 +166,13 @@ impl M467 {
                 let k = self.key[ch].run(src).abs();
                 if k > self.env[ch] {
                     self.env[ch] += att * (k - self.env[ch]);
+                } else if self.held[ch] > 0 {
+                    self.held[ch] -= 1; // HOLD: the envelope stays where it is
                 } else {
                     self.env[ch] *= rls;
+                }
+                if k >= thld_lin {
+                    self.held[ch] = hold;
                 }
                 let target = if s.gate {
                     let diff = if self.env[ch] > 1e-6 { 20.0 * self.env[ch].log10() - thld_dbfs } else { -100.0 };
@@ -251,5 +266,19 @@ mod tests {
         let mut s = sine(-17.0, 96000);
         m.process(&mut [&mut s[..]]);
         assert!(m.meters.vu.abs() < 0.5, "0 VU, got {}", m.meters.vu);
+    }
+
+    #[test]
+    fn hold_keeps_it_open() {
+        // a burst, then silence: with 300 ms HOLD the gate is still open 200 ms after; without, it is closing
+        let run = |hold_ms: f32| {
+            let mut m = M467::new(48000.0);
+            m.set(Settings { thld_db: 0.0, rls_s: 0.1, hold_ms, ..Settings::default() });
+            let mut a: Vec<f32> = (0..24000).map(|i| if i < 4800 { (i as f32 * 0.13).sin() * 0.5 } else { 0.0 }).collect();
+            m.process(&mut [&mut a[..]]);
+            m.gain[0]
+        };
+        let (open, shut) = (run(300.0), run(0.0));
+        assert!(open > 0.9 && shut < open, "held {open}, not held {shut}");
     }
 }

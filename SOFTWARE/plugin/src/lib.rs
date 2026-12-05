@@ -86,6 +86,7 @@ mod plugin {
                 rls_s: self.rls.value(),
                 fast: self.fast.value(),
                 comp_tie: if self.tie1.value() { 1 } else if self.tie2.value() { 2 } else { 0 },
+                ..Settings::default()
             }
         }
 
@@ -99,6 +100,7 @@ mod plugin {
                 rls_s: v("rls"),
                 fast: (v("fast") > 0.5),
                 comp_tie: if (v("tie1") > 0.5) { 1 } else if (v("tie2") > 0.5) { 2 } else { 0 },
+                ..Settings::default()
             }
         }
     }
