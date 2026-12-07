@@ -6,7 +6,7 @@
 #       wbs-m467 = { ..., default-features = false }
 [package]
 name = "wbs-m467"
-version = "0.1.0"
+version = "2.4.0"
 edition = "2021"
 license = "LicenseRef-Ward-Beck"
 description = "Ward-Beck M467 Noise Gate: gate with attenuation, release and the edgewise VU"
