@@ -2,6 +2,8 @@
 
 Ward-Beck Systems M467, 1976|9. Wiki page: [M467 on WBSps.ca](https://wardbecksystems.github.io/WBSps.ca/WBSps.ca/Github.WardBeckSystems/MODULES.DYNAMICS.M467-Noise-Gate-and-Meter-Module/)
 
+**Plugin (VST3 / CLAP / standalone):** [manual](SOFTWARE/plugin/MANUAL.md), with the panel and every control explained · [download and build](SOFTWARE/plugin/README.md)
+
 | Folder | What is in it | Files |
 |---|---|---|
 | [SCHEMATICS/](SCHEMATICS/) | electrical drawings: schematics, functional diagrams, component layouts, wiring | 34 |
