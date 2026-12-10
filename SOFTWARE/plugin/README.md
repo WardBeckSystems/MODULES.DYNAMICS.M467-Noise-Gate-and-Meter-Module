@@ -1,5 +1,7 @@
 # M467 Noise Gate: plugin
 
+Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow.
+
 The Ward-Beck M467 Noise Gate (1976) as a **VST3 / CLAP plugin** with its front panel and edgewise VU,
 and as the DSP the **Ward-Beck Audio Tap** runs as an insert.
 
