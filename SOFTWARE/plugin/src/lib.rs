@@ -99,7 +99,7 @@ mod plugin {
                 atten_db: v("atten"),
                 rls_s: v("rls"),
                 fast: (v("fast") > 0.5),
-                comp_tie: if (v("tie1") > 0.5) { 1 } else if (v("tie2") > 0.5) { 2 } else { 0 },
+                comp_tie: if v("tie1") > 0.5 { 1 } else if v("tie2") > 0.5 { 2 } else { 0 },
                 ..Settings::default()
             }
         }

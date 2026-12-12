@@ -1,0 +1,283 @@
+{
+ "id": "M467",
+ "model": "M467",
+ "brand": "WBS",
+ "label": "Noise Gate",
+ "source": "XTM.WBSps.ca/Compressor.WBSps.ca/web/M467.ts",
+ "panel": {
+  "w": 55.49,
+  "top": 196,
+  "bottom": 20,
+  "items": [
+   {
+    "kind": "vu",
+    "at": [
+     17.2,
+     152
+    ],
+    "w": 22,
+    "h": 80,
+    "meter": "vu"
+   },
+   {
+    "kind": "text",
+    "at": [
+     35.7,
+     174.6
+    ],
+    "s": "COMP TIE",
+    "size": 2.3
+   },
+   {
+    "kind": "push",
+    "key": "comp_tie",
+    "label": "COMP TIE 2",
+    "at": [
+     35.66,
+     165.47
+    ],
+    "d": 8.6,
+    "colour": "white",
+    "value": 2
+   },
+   {
+    "kind": "text",
+    "at": [
+     46.5,
+     165.47
+    ],
+    "s": "2"
+   },
+   {
+    "kind": "push",
+    "key": "comp_tie",
+    "label": "COMP TIE 1",
+    "at": [
+     35.5,
+     153.42
+    ],
+    "d": 8.6,
+    "colour": "white",
+    "value": 1
+   },
+   {
+    "kind": "text",
+    "at": [
+     46.5,
+     153.42
+    ],
+    "s": "1"
+   },
+   {
+    "kind": "push",
+    "key": "comp_tie",
+    "label": "COMP TIE OFF",
+    "at": [
+     35.74,
+     142.07
+    ],
+    "d": 8.6,
+    "colour": "white",
+    "value": 0
+   },
+   {
+    "kind": "text",
+    "at": [
+     47,
+     142.07
+    ],
+    "s": "OFF",
+    "size": 2.2,
+    "down": true
+   },
+   {
+    "kind": "knob",
+    "key": "key_db",
+    "label": "KEY",
+    "at": [
+     39,
+     123
+    ],
+    "d": 10,
+    "min": -20,
+    "max": 20,
+    "step": 0.5,
+    "unit": "dB",
+    "scale": [
+     [
+      -20,
+      "-20"
+     ],
+     [
+      0,
+      "0"
+     ],
+     [
+      20,
+      "+20"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     39,
+     112.4
+    ],
+    "s": "KEY"
+   },
+   {
+    "kind": "led",
+    "label": "GATE (open)",
+    "at": [
+     16.5,
+     92
+    ],
+    "colour": "green",
+    "meter": "open",
+    "when": [
+     "gate"
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     16.5,
+     85.6
+    ],
+    "s": "GATE"
+   },
+   {
+    "kind": "knob",
+    "key": "atten_db",
+    "label": "ATTEN",
+    "at": [
+     39,
+     92
+    ],
+    "d": 12,
+    "min": 0,
+    "max": 50,
+    "step": 0.5,
+    "unit": "dB",
+    "reverse": true,
+    "scale": [
+     [
+      50,
+      "50"
+     ],
+     [
+      0,
+      "0"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     39,
+     80.8
+    ],
+    "s": "ATTEN"
+   },
+   {
+    "kind": "knob",
+    "key": "thld_db",
+    "label": "THLD",
+    "at": [
+     16.5,
+     66
+    ],
+    "d": 12,
+    "min": -50,
+    "max": 0,
+    "step": 0.5,
+    "unit": "dB",
+    "scale": [
+     [
+      -50,
+      "-50"
+     ],
+     [
+      0,
+      "0"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     16.5,
+     54.8
+    ],
+    "s": "THLD"
+   },
+   {
+    "kind": "knob",
+    "key": "rls_s",
+    "label": "RLS",
+    "at": [
+     39,
+     52
+    ],
+    "d": 12,
+    "min": 0.1,
+    "max": 5,
+    "log": true,
+    "unit": "s",
+    "scale": [
+     [
+      0.1,
+      "0.1"
+     ],
+     [
+      5,
+      "5"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     39,
+     40.4
+    ],
+    "s": "RLS"
+   },
+   {
+    "kind": "push",
+    "key": "gate",
+    "label": "NG (in / out)",
+    "at": [
+     16.5,
+     26.9
+    ],
+    "d": 8.8,
+    "colour": "red"
+   },
+   {
+    "kind": "wire",
+    "from": [
+     16.5,
+     26.9
+    ],
+    "to": [
+     39,
+     26.9
+    ]
+   },
+   {
+    "kind": "led",
+    "label": "NG in",
+    "at": [
+     39,
+     26.9
+    ],
+    "colour": "red",
+    "when": [
+     "gate"
+    ]
+   }
+  ]
+ }
+}
