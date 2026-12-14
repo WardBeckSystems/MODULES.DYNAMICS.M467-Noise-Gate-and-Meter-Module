@@ -19,6 +19,8 @@ Ward-Beck Systems M467, 1976|9. Wiki page: [M467 on WBSps.ca](https://wardbecksy
 
 **On the WBSps forum (2006|39 - 2014|47):** [10 topics](FORUM.md): what owners and technicians said about it.
 
+**For sale:** [2 listings](LISTINGS/README.md) seen on eBay, Reverb and Facebook Marketplace: pictures at full size, price, place and date.
+
 ## Specifications
 
 From the technical data sheet: [19xx - M467 - DOC - WBS sales 30.jpg](MANUALS/19xx%20-%20M467%20-%20DOC%20-%20WBS%20sales%2030.jpg) page 1 (read by OCR; check against the page). As data: [`Specifications.json`](Specifications.json).
