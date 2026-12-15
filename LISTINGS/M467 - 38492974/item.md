@@ -31,4 +31,4 @@ Thanks so much for looking !
 
 &nbsp;
 
-![M467 - Noise Gate and Meter Module - 38492974 - 01.jpg](<M467 - Noise Gate and Meter Module - 38492974 - 01.jpg>)
+![M467 - Noise Gate and Meter Module - 38492974 - 01.jpg](<38492974 - 01.jpg>)
