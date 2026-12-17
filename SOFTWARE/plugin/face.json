@@ -245,6 +245,16 @@
     "s": "RLS"
    },
    {
+    "kind": "text",
+    "at": [
+     9,
+     26.9
+    ],
+    "s": "NNG",
+    "size": 2.5,
+    "down": true
+   },
+   {
     "kind": "push",
     "key": "gate",
     "label": "NG (in / out)",
