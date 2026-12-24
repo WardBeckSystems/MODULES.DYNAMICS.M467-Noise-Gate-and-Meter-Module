@@ -1,6 +1,6 @@
 # M467 - Noise Gate and Meter Module - 38492974
 
-**SOLD** · $89 · 2021|54-01-26 · Idaho Falls, ID, United States
+**SOLD** · $89 · 2021|54-01-25 · Idaho Falls, ID, United States
 
 _Ward Beck WBS Model 467 Noise Gate module Black- read rthe listing_
 

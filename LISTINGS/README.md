@@ -15,7 +15,7 @@
 
 ## M467 - Noise Gate and Meter Module - 38492974
 
-**SOLD** · $89 · 2021|54-01-26 · Idaho Falls, ID, United States · [details](<M467 - 38492974/item.md>)
+**SOLD** · $89 · 2021|54-01-25 · Idaho Falls, ID, United States · [details](<M467 - 38492974/item.md>)
 
 <a href="M467%20-%2038492974/38492974%20-%2001.jpg"><img src="M467%20-%2038492974/38492974%20-%2001.jpg" width="200" alt="M467 - Noise Gate and Meter Module - 38492974 - 01.jpg"></a>
 
