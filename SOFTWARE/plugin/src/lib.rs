@@ -109,11 +109,13 @@ mod plugin {
         params: Arc<M467Params>,
         dsp: M467,
         telemetry: Arc<Telemetry>,
+        /// The check-in with the Audio Tap on this computer (None until the host first initialises the plug-in).
+        check_in: Option<wbs_panel::CheckIn>,
     }
 
     impl Default for M467Plugin {
         fn default() -> Self {
-            M467Plugin { params: Arc::new(M467Params::default()), dsp: M467::new(48000.0), telemetry: Arc::new(Telemetry::default()) }
+            M467Plugin { params: Arc::new(M467Params::default()), dsp: M467::new(48000.0), telemetry: Arc::new(Telemetry::default()), check_in: None }
         }
     }
 
@@ -140,8 +142,13 @@ mod plugin {
             crate::editor::create(self.params.clone(), self.telemetry.clone())
         }
 
-        fn initialize(&mut self, _layout: &AudioIOLayout, config: &BufferConfig, _context: &mut impl InitContext<Self>) -> bool {
-            self.dsp.set_sample_rate(config.sample_rate);
+        fn initialize(&mut self, _layout: &AudioIOLayout, configuration: &BufferConfig, context: &mut impl InitContext<Self>) -> bool {
+            // once for each instance: a plug-in running in a DAW (Digital Audio Workstation) checks in with the local
+            // Audio Tap, so that the Tap can list it (the posts run on their own thread, never the audio thread)
+            if self.check_in.is_none() {
+                self.check_in = Some(wbs_panel::CheckIn::start("M467", "Noise Gate", wbs_panel::format_of(context.plugin_api()), Self::VERSION));
+            }
+            self.dsp.set_sample_rate(configuration.sample_rate);
             true
         }
 
