@@ -2,7 +2,7 @@
 //! Ward-Beck M467 Noise Gate (1976).
 //!
 //! `dsp` is the signal path on its own (used by the Ward-Beck Audio Tap). With the default feature `vst`
-//! this crate is also a full VST3 / CLAP plugin whose editor is the M467 front panel.
+//! this crate is also a full VST3 / CLAP (CLever Audio Plug-in) plugin whose editor is the M467 front panel.
 
 pub mod dsp;
 
@@ -27,8 +27,8 @@ mod plugin {
     }
 
     impl Telemetry {
-        pub fn get(a: &AtomicU32) -> f32 {
-            f32::from_bits(a.load(Ordering::Relaxed))
+        pub fn get(reading: &AtomicU32) -> f32 {
+            f32::from_bits(reading.load(Ordering::Relaxed))
         }
     }
 
@@ -56,20 +56,20 @@ mod plugin {
 
     impl Default for M467Params {
         fn default() -> Self {
-            let d = Settings::default();
+            let defaults = Settings::default();
             M467Params {
                 editor_state: crate::editor::default_state(),
-                gate: BoolParam::new("NG", d.gate),
-                thld: FloatParam::new("THLD", d.thld_db, FloatRange::Linear { min: -50.0, max: 0.0 })
+                gate: BoolParam::new("NG", defaults.gate),
+                thld: FloatParam::new("THLD", defaults.thld_db, FloatRange::Linear { min: -50.0, max: 0.0 })
                     .with_unit(" dB")
                     .with_value_to_string(formatters::v2s_f32_rounded(1)),
-                atten: FloatParam::new("ATTEN", d.atten_db, FloatRange::Linear { min: 0.0, max: 50.0 })
+                atten: FloatParam::new("ATTEN", defaults.atten_db, FloatRange::Linear { min: 0.0, max: 50.0 })
                     .with_unit(" dB")
                     .with_value_to_string(formatters::v2s_f32_rounded(1)),
-                rls: FloatParam::new("RLS", d.rls_s, FloatRange::Skewed { min: 0.1, max: 5.0, factor: FloatRange::skew_factor(-1.6) })
+                rls: FloatParam::new("RLS", defaults.rls_s, FloatRange::Skewed { min: 0.1, max: 5.0, factor: FloatRange::skew_factor(-1.6) })
                     .with_unit(" s")
                     .with_value_to_string(formatters::v2s_f32_rounded(2)),
-                fast: BoolParam::new("FAST", d.fast),
+                fast: BoolParam::new("FAST", defaults.fast),
                 tie_out: BoolParam::new("COMP TIE OUT", true),
                 tie1: BoolParam::new("COMP TIE 1", false),
                 tie2: BoolParam::new("COMP TIE 2", false),
@@ -90,16 +90,17 @@ mod plugin {
             }
         }
 
-        /// The same settings from plain parameter values looked up by parameter id (bool 0 / 1, int and enum as
-        /// their index): how a host outside nih-plug (the Pro Tools build) drives the DSP.
-        pub fn settings_from(v: &dyn Fn(&str) -> f32) -> Settings {
+        /// The same settings from plain parameter values looked up by parameter id (boolean 0 / 1, integer and
+        /// enum as their index): how a host outside nih-plug (the Pro Tools build) drives the DSP (Digital Signal
+        /// Processing).
+        pub fn settings_from(value_of: &dyn Fn(&str) -> f32) -> Settings {
             Settings {
-                gate: (v("ng") > 0.5),
-                thld_db: v("thld"),
-                atten_db: v("atten"),
-                rls_s: v("rls"),
-                fast: (v("fast") > 0.5),
-                comp_tie: if v("tie1") > 0.5 { 1 } else if v("tie2") > 0.5 { 2 } else { 0 },
+                gate: (value_of("ng") > 0.5),
+                thld_db: value_of("thld"),
+                atten_db: value_of("atten"),
+                rls_s: value_of("rls"),
+                fast: (value_of("fast") > 0.5),
+                comp_tie: if value_of("tie1") > 0.5 { 1 } else if value_of("tie2") > 0.5 { 2 } else { 0 },
                 ..Settings::default()
             }
         }
@@ -109,11 +110,13 @@ mod plugin {
         params: Arc<M467Params>,
         dsp: M467,
         telemetry: Arc<Telemetry>,
+        /// The check-in with the Audio Tap on this computer (None until the host first initialises the plug-in).
+        check_in: Option<wbs_panel::CheckIn>,
     }
 
     impl Default for M467Plugin {
         fn default() -> Self {
-            M467Plugin { params: Arc::new(M467Params::default()), dsp: M467::new(48000.0), telemetry: Arc::new(Telemetry::default()) }
+            M467Plugin { params: Arc::new(M467Params::default()), dsp: M467::new(48000.0), telemetry: Arc::new(Telemetry::default()), check_in: None }
         }
     }
 
@@ -136,12 +139,17 @@ mod plugin {
             self.params.clone()
         }
 
-        fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
+        fn editor(&mut self, _asynchronous_executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
             crate::editor::create(self.params.clone(), self.telemetry.clone())
         }
 
-        fn initialize(&mut self, _layout: &AudioIOLayout, config: &BufferConfig, _context: &mut impl InitContext<Self>) -> bool {
-            self.dsp.set_sample_rate(config.sample_rate);
+        fn initialize(&mut self, _layout: &AudioIOLayout, configuration: &BufferConfig, context: &mut impl InitContext<Self>) -> bool {
+            // once for each instance: a plug-in running in a DAW (Digital Audio Workstation) checks in with the local
+            // Audio Tap, so that the Tap can list it (the posts run on their own thread, never the audio thread)
+            if self.check_in.is_none() {
+                self.check_in = Some(wbs_panel::CheckIn::start("M467", "Noise Gate", wbs_panel::format_of(context.plugin_api()), Self::VERSION));
+            }
+            self.dsp.set_sample_rate(configuration.sample_rate);
             true
         }
 
@@ -149,13 +157,13 @@ mod plugin {
             self.dsp.reset();
         }
 
-        fn process(&mut self, buffer: &mut Buffer, _aux: &mut AuxiliaryBuffers, _context: &mut impl ProcessContext<Self>) -> ProcessStatus {
+        fn process(&mut self, buffer: &mut Buffer, _auxiliary: &mut AuxiliaryBuffers, _context: &mut impl ProcessContext<Self>) -> ProcessStatus {
             self.dsp.set(self.params.settings());
             self.dsp.process(buffer.as_slice());
-            let m = self.dsp.meters;
-            self.telemetry.open.store(m.open, Ordering::Relaxed);
-            self.telemetry.atten.store(m.atten_db.to_bits(), Ordering::Relaxed);
-            self.telemetry.vu.store(m.vu.to_bits(), Ordering::Relaxed);
+            let meters = self.dsp.meters;
+            self.telemetry.open.store(meters.open, Ordering::Relaxed);
+            self.telemetry.atten.store(meters.atten_db.to_bits(), Ordering::Relaxed);
+            self.telemetry.vu.store(meters.vu.to_bits(), Ordering::Relaxed);
             ProcessStatus::Normal
         }
     }
@@ -179,13 +187,13 @@ mod plugin {
 
         #[test]
         fn settings_from_matches_settings() {
-            let p = M467Params::default();
-            let map = p.param_map();
-            let v = |id: &str| {
-                let (_, ptr, _) = map.iter().find(|(i, _, _)| i == id).expect(id);
-                unsafe { ptr.unmodulated_plain_value() }
+            let parameters = M467Params::default();
+            let map = parameters.param_map();
+            let value_of = |id: &str| {
+                let (_, pointer, _) = map.iter().find(|(entry_id, _, _)| entry_id == id).expect(id);
+                unsafe { pointer.unmodulated_plain_value() }
             };
-            assert_eq!(format!("{:?}", M467Params::settings_from(&v)), format!("{:?}", p.settings()));
+            assert_eq!(format!("{:?}", M467Params::settings_from(&value_of)), format!("{:?}", parameters.settings()));
         }
     }
 
