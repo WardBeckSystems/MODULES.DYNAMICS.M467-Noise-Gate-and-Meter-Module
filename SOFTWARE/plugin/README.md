@@ -1,6 +1,6 @@
 # M467 Noise Gate: plugin
 
-Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow.
+Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow. Tests: [TEST.md](TEST.md).
 
 The Ward-Beck M467 Noise Gate (1976) as a **VST3 / CLAP plugin** with its front panel and edgewise VU,
 and as the DSP the **Ward-Beck Audio Tap** runs as an insert.
@@ -26,7 +26,7 @@ soft curve and is slewed over 1 ms so it never clicks.
 ```bash
 cargo xtask bundle wbs-m467 --release        # target/bundled/wbs-m467.vst3 and wbs-m467.clap
 cargo run --release --features standalone --bin wbs-m467-standalone   # the panel in a window
-cargo test --no-default-features             # the DSP's tests
+cargo test --locked --no-default-features    # the DSP's tests, as the release runs them (all tests: TEST.md)
 ```
 
 ## Check-in with the Audio Tap
