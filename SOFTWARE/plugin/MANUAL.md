@@ -98,6 +98,13 @@ a KEY input (channel n opens on key channel n; a mono key opens them all), and t
 panel: the opening attack (0.05 … 50 ms, default 1 ms) and a HOLD (0 … 2000 ms, default 0). The plugin itself has no
 side-chain input.
 
+## Check-in with the Audio Tap
+
+While an instance is loaded in a DAW (Digital Audio Workstation), it tells a Ward-Beck Audio Tap on the same computer
+that it is there: every 30 seconds it sends its model, name, format (VST3, CLAP or standalone), version and the name of
+the host program to `http://127.0.0.1:8467/api/daw`. The XTM's M5212 DOWNLOADS module then lists it. Nothing leaves the
+computer, no audio is sent, and with no Tap running nothing happens.
+
 ## Specifications
 
 | | |
@@ -108,7 +115,7 @@ side-chain input.
 | Latency | 0 samples |
 | Parameters | 8 |
 | Automation | read once per audio block |
-| Version | 26.12.7 |
+| Version | 26.12.30 |
 | IDs | CLAP `ca.ward-beck.m467`; VST3 category Fx / Dynamics |
 
 ## Troubleshooting
