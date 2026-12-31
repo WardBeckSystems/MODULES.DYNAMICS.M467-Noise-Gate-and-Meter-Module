@@ -22,7 +22,7 @@ mod plugin {
     #[derive(Default)]
     pub struct Telemetry {
         pub open: AtomicBool,
-        pub atten: AtomicU32,
+        pub attenuation: AtomicU32,
         pub vu: AtomicU32,
     }
 
@@ -39,11 +39,11 @@ mod plugin {
         #[id = "ng"]
         pub gate: BoolParam,
         #[id = "thld"]
-        pub thld: FloatParam,
+        pub threshold: FloatParam,
         #[id = "atten"]
-        pub atten: FloatParam,
+        pub attenuation: FloatParam,
         #[id = "rls"]
-        pub rls: FloatParam,
+        pub release: FloatParam,
         #[id = "fast"]
         pub fast: BoolParam,
         #[id = "tie_out"]
@@ -60,13 +60,13 @@ mod plugin {
             M467Params {
                 editor_state: crate::editor::default_state(),
                 gate: BoolParam::new("NG", defaults.gate),
-                thld: FloatParam::new("THLD", defaults.thld_db, FloatRange::Linear { min: -50.0, max: 0.0 })
+                threshold: FloatParam::new("THLD", defaults.thld_db, FloatRange::Linear { min: -50.0, max: 0.0 })
                     .with_unit(" dB")
                     .with_value_to_string(formatters::v2s_f32_rounded(1)),
-                atten: FloatParam::new("ATTEN", defaults.atten_db, FloatRange::Linear { min: 0.0, max: 50.0 })
+                attenuation: FloatParam::new("ATTEN", defaults.atten_db, FloatRange::Linear { min: 0.0, max: 50.0 })
                     .with_unit(" dB")
                     .with_value_to_string(formatters::v2s_f32_rounded(1)),
-                rls: FloatParam::new("RLS", defaults.rls_s, FloatRange::Skewed { min: 0.1, max: 5.0, factor: FloatRange::skew_factor(-1.6) })
+                release: FloatParam::new("RLS", defaults.rls_s, FloatRange::Skewed { min: 0.1, max: 5.0, factor: FloatRange::skew_factor(-1.6) })
                     .with_unit(" s")
                     .with_value_to_string(formatters::v2s_f32_rounded(2)),
                 fast: BoolParam::new("FAST", defaults.fast),
@@ -81,9 +81,9 @@ mod plugin {
         pub fn settings(&self) -> Settings {
             Settings {
                 gate: self.gate.value(),
-                thld_db: self.thld.value(),
-                atten_db: self.atten.value(),
-                rls_s: self.rls.value(),
+                thld_db: self.threshold.value(),
+                atten_db: self.attenuation.value(),
+                rls_s: self.release.value(),
                 fast: self.fast.value(),
                 comp_tie: if self.tie1.value() { 1 } else if self.tie2.value() { 2 } else { 0 },
                 ..Settings::default()
@@ -171,7 +171,7 @@ mod plugin {
             self.dsp.process(buffer.as_slice());
             let meters = self.dsp.meters;
             self.telemetry.open.store(meters.open, Ordering::Relaxed);
-            self.telemetry.atten.store(meters.atten_db.to_bits(), Ordering::Relaxed);
+            self.telemetry.attenuation.store(meters.atten_db.to_bits(), Ordering::Relaxed);
             self.telemetry.vu.store(meters.vu.to_bits(), Ordering::Relaxed);
             ProcessStatus::Normal
         }
@@ -209,7 +209,10 @@ mod plugin {
     #[cfg(test)]
     mod check_in_tests {
         use super::*;
-        use std::cell::RefCell;
+        use std::cell::{Cell, RefCell};
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::time::{Duration, Instant};
 
         thread_local! {
             /// What the stand-in was told, in order. Each test has a thread, and so a list, of its own.
@@ -257,6 +260,71 @@ mod plugin {
             assert_eq!(heard(), [started.clone()]);
             drop(plugin);
             assert_eq!(heard(), [started, "stop".into()]);
+        }
+
+        thread_local! {
+            /// The port of the stand-in Tap of the test that runs on this thread.
+            static STAND_IN_TAP_PORT: Cell<u16> = const { Cell::new(0) };
+        }
+
+        /// The real check-in, sent to the stand-in Tap in place of the Tap a person may be using.
+        fn start_to_stand_in_tap(model: &str, name: &str, format: &str, version: &str) -> Box<dyn Send> {
+            Box::new(wbs_panel::CheckIn::start_to(STAND_IN_TAP_PORT.get(), model, name, format, version))
+        }
+
+        /// Takes the connections that wait at the stand-in Tap, for at most `patience` when none waits yet, and answers
+        /// each as the Tap does. Gives the requests.
+        fn requests_waiting(tap: &TcpListener, patience: Duration) -> Vec<String> {
+            let (deadline, mut requests) = (Instant::now() + patience, Vec::new());
+            loop {
+                match tap.accept() {
+                    Ok((mut stream, _)) => {
+                        stream.set_nonblocking(false).unwrap();
+                        stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+                        let (mut received, mut chunk) = (Vec::new(), [0u8; 1024]);
+                        while received.last() != Some(&b'}') {
+                            let length = stream.read(&mut chunk).unwrap();
+                            assert!(length > 0, "the check-in closed before its body ended");
+                            received.extend_from_slice(&chunk[..length]);
+                        }
+                        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n").unwrap();
+                        requests.push(String::from_utf8(received).unwrap());
+                    }
+                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                        if !requests.is_empty() || Instant::now() >= deadline {
+                            return requests;
+                        }
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(error) => panic!("the stand-in Tap could not accept: {error}"),
+                }
+            }
+        }
+
+        #[test]
+        fn checks_in_with_stand_in_tap_once_and_stops_at_removal() {
+            // end to end: the plug-in, the real check-in thread and its real request, with a listener on a port of this
+            // test's own standing where the Audio Tap stands
+            let tap = TcpListener::bind("127.0.0.1:0").unwrap();
+            tap.set_nonblocking(true).unwrap();
+            STAND_IN_TAP_PORT.set(tap.local_addr().unwrap().port());
+            let mut plugin = M467Plugin { start_check_in: start_to_stand_in_tap, ..M467Plugin::default() };
+            for sample_rate in [44100.0, 48000.0, 96000.0] {
+                let configuration = BufferConfig { sample_rate, min_buffer_size: None, max_buffer_size: 512, process_mode: ProcessMode::Realtime };
+                assert!(nih_plug::prelude::Plugin::initialize(&mut plugin, &AudioIOLayout::const_default(), &configuration, &mut Host));
+            }
+            let requests = requests_waiting(&tap, Duration::from_secs(5));
+            assert_eq!(requests.len(), 1, "three starts by the host give one check-in: {requests:?}");
+            assert!(requests[0].starts_with("POST /api/daw HTTP/1.1\r\n"), "{requests:?}");
+            let version = format!("\"version\":\"{}\"", env!("CARGO_PKG_VERSION"));
+            for field in ["\"model\":\"M467\"", "\"name\":\"NOISE GATE\"", "\"format\":\"CLAP\"", version.as_str()] {
+                assert!(requests[0].contains(field), "{field} is not in {requests:?}");
+            }
+            // removal stops the check-in: the drop waits for its thread, so nothing is on its way after it
+            let removal_started = Instant::now();
+            drop(plugin);
+            assert!(removal_started.elapsed() < Duration::from_secs(5), "removal waited for the 30-second check-in");
+            assert_eq!(requests_waiting(&tap, Duration::from_millis(50)), Vec::<String>::new(), "a check-in after removal");
         }
     }
 
