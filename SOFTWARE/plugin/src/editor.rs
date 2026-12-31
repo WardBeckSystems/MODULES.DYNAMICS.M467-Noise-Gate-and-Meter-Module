@@ -29,10 +29,10 @@ impl Wiring for Wired<'_> {
     fn bind(&self, key: &str) -> Option<Bind> {
         let p = self.p;
         Some(match key {
-            "gate" => Bind::param(&p.gate),
-            "thld_db" => Bind::param(&p.thld),
-            "atten_db" => Bind::param(&p.atten),
-            "rls_s" => Bind::param(&p.rls),
+            "gate" => Bind::parameter(&p.gate),
+            "thld_db" => Bind::parameter(&p.thld),
+            "atten_db" => Bind::parameter(&p.atten),
+            "rls_s" => Bind::parameter(&p.rls),
             "comp_tie" => Bind::radio(&[&p.tie_out, &p.tie1, &p.tie2]),
             _ => return None,
         })
